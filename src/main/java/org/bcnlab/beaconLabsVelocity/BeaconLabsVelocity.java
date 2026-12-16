@@ -145,6 +145,8 @@ public class BeaconLabsVelocity {
                 com.github.retrooper.packetevents.PacketEvents.setAPI(
                         io.github.retrooper.packetevents.velocity.factory.VelocityPacketEventsBuilder.build(
                                 server, containerOpt.get(), logger, dataDirectory));
+                // The bundled copy must not run its own GitHub update check: it is not a standalone plugin.
+                com.github.retrooper.packetevents.PacketEvents.getAPI().getSettings().checkForUpdates(false);
                 com.github.retrooper.packetevents.PacketEvents.getAPI().load();
                 logger.info("PacketEvents (bundled) loaded.");
             }
