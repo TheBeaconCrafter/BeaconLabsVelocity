@@ -125,6 +125,24 @@ Config file: `plugins/BeaconLabsVelocity/badwords.yml`.
 
 ---
 
+### Runtime Servers
+
+Add or remove backend servers on a running proxy without a restart, for example from a panel such as Fugu that starts a new game server. Runs from the console or as a player with `beaconlabs.admin.servers`.
+
+- `labsvelocity servers register <name> <host:port>` – registers the server. Names use `A-Z a-z 0-9 _ -` (max 64); the port must be 1-65535; IPv6 is written `[addr]:port`. If the name already exists with the same address nothing changes; with a different address the server is replaced.
+- `labsvelocity servers unregister <name>` – removes an existing server. Players on it are sent to `lobby-server`, or disconnected if there is no lobby.
+- `labsvelocity servers list` – servers registered through this command in the current proxy session.
+
+Registrations are not persisted and are not broadcast over Redis: add the server to `velocity.toml` as well, and run the command on each proxy. Every result is logged to the proxy console as one line per entry, so automation can read it:
+
+```
+BeaconLabs servers: registered <name> -> <host:port>
+BeaconLabs servers: unregistered <name>
+BeaconLabs servers: <name> -> <host:port>
+BeaconLabs servers: <n> runtime server(s)
+BeaconLabs servers: error <reason>
+```
+
 ### Navigation & Sending
 
 - **Lobby** – `/lobby`, `/l`, `/hub` send the player to the configured lobby server.
@@ -187,6 +205,9 @@ All proxies must use the same Redis instance and the same `shared-secret`. Each 
 |--------|-------------|------------|
 | **Core** | | |
 | `/labsvelocity` | Plugin version | — |
+| `/labsvelocity servers register <name> <host:port>` | Register a backend server at runtime (no restart) | `beaconlabs.admin.servers` |
+| `/labsvelocity servers unregister <name>` | Unregister a server (players go to the lobby, or are disconnected) | `beaconlabs.admin.servers` |
+| `/labsvelocity servers list` | List servers registered at runtime in this proxy session | `beaconlabs.admin.servers` |
 | `/staff`, `/team` | List online staff | `beaconlabs.visual.staff` |
 | `/joinme` | Share link to join your server | `beaconlabs.command.joinme` |
 | **Server** | | |
@@ -281,6 +302,7 @@ All proxies must use the same Redis instance and the same `shared-secret`. Each 
 | `beaconlabs.admin.ips` | View IPs in /info |
 | `beaconlabs.admin.viewips` | View IP section in /info |
 | `beaconlabs.admin.servermetrics` | Use /servermetrics |
+| `beaconlabs.admin.servers` | Use /labsvelocity servers (runtime server registration) |
 
 ---
 
@@ -314,7 +336,7 @@ Other files in the same folder:
 mvn clean package
 ```
 
-Output: `target/beaconlabsvelocity-1.2.jar`. Use the JAR without `-sources` for the proxy.
+Output: `target/beaconlabsvelocity-<version>.jar` (e.g. `beaconlabsvelocity-1.9.0.jar`). Use the JAR without `-sources` for the proxy.
 
 ---
 
