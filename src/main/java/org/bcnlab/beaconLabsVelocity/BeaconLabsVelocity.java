@@ -87,6 +87,7 @@ public class BeaconLabsVelocity {
     private ReportService reportService;
     private LegalService legalService;
     private ServerGuardService serverGuardService;
+    private org.bcnlab.beaconLabsVelocity.service.RuntimeServerService runtimeServerService;
     private F3BrandService f3BrandService;
     private VisualStateListener visualStateListener;
     private org.bcnlab.beaconLabsVelocity.crossproxy.CrossProxyService crossProxyService;
@@ -243,6 +244,8 @@ public class BeaconLabsVelocity {
 
         // Initialize ServerGuardService
         serverGuardService = new ServerGuardService(this, server, logger);
+        runtimeServerService = new org.bcnlab.beaconLabsVelocity.service.RuntimeServerService(server,
+                () -> config != null ? config.node("lobby-server").getString("lobby") : "lobby");
         server.getEventManager().register(this, new ServerGuardListener(this, serverGuardService));
         logger.info("Server guard system has been enabled.");
 
@@ -479,6 +482,10 @@ public class BeaconLabsVelocity {
 
     public ServerGuardService getServerGuardService() {
         return serverGuardService;
+    }
+
+    public org.bcnlab.beaconLabsVelocity.service.RuntimeServerService getRuntimeServerService() {
+        return runtimeServerService;
     }
 
     public PunishmentService getPunishmentService() {
